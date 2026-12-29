@@ -21,6 +21,10 @@ spec:
         prometheus.io/path: "/metrics"
     spec:
       serviceAccountName: openmcp-operator
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       initContainers:
         - name: openmcp-operator-init
           image: <openmcp/openmcp-operator>:latest
@@ -29,6 +33,12 @@ spec:
             - --environment=<environment>
             - --config=/etc/secret/openmcp-operator-config/config
             - --provider-name=managedcontrolplane
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: POD_NAME
               valueFrom:
@@ -73,6 +83,12 @@ spec:
             - --provider-name=managedcontrolplane
             - --metrics-bind-address=:8080
             - --metrics-secure=false
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           env:
             - name: POD_NAME
               valueFrom:
